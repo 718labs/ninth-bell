@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ninth Bell">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="src/styles.css?v=20261224-nb00003"></head><body>
+<link rel="stylesheet" href="src/styles.css?v=20261224-nb00004"></head><body>
 <div class="app" id="app">
 <header class="topbar">
 <div class="title">🔔 The Ninth Bell</div>
@@ -20,10 +20,11 @@
 <div id="panelText"></div>
 </section>
 <section class="commandbar" id="commandbar" aria-label="Commands">
+<div id="coachHint" class="coachHint" aria-live="polite"></div>
 <div id="verbs" class="verbsheet" aria-label="Actions for selected thing"></div>
-<div class="chiprow"><div id="objects" class="chips" aria-label="Things here"></div></div>
-<div class="chiprow"><nav id="exits" class="chips exits" aria-label="Exits"></nav></div>
-<form id="cmdForm"><input id="cmd" autocomplete="off" autocapitalize="off" enterkeyhint="go" placeholder="Command" aria-label="Command">
+<div class="chiprow"><span class="rowlabel">Tap a thing:</span><div id="objects" class="chips" aria-label="Things here"></div></div>
+<div class="chiprow"><span class="rowlabel">Go:</span><nav id="exits" class="chips exits" aria-label="Exits"></nav></div>
+<form id="cmdForm"><input id="cmd" autocomplete="off" autocapitalize="off" enterkeyhint="go" placeholder="Or type a command — e.g. take eel" aria-label="Type a command">
 <button type="submit" aria-label="Do command">→</button></form>
 <div class="toolbar" aria-label="Tools">
 <button id="hintBtn">Hint</button><button id="invBtn">Inventory</button><button id="mapBtn">Map</button>
@@ -31,11 +32,18 @@
 </div>
 </section>
 </div>
+<div id="coach" class="coach" hidden role="dialog" aria-modal="true" aria-label="How to play">
+<div class="coachCard">
+<div class="coachStep" id="coachStep">Step 1 of 3</div>
+<h2 id="coachTitle">Tap a thing</h2>
+<p id="coachText"></p>
+<div class="toolbar wrap"><button id="coachNext">Next</button><button id="coachSkip">Skip</button></div>
+</div></div>
 <div id="menuSheet" class="menuSheet" hidden role="dialog" aria-modal="true" aria-label="Help">
 <div class="sheet">
 <button id="menuClose" class="panelClose" aria-label="Close help">✕</button>
 <section><h2>How it works</h2>
-<p>You are a thief on trial. Cross to the island castle, steal the <strong>nine named treasures</strong> before the ninth bell, and decide what they are really for. <strong>Tap</strong> a thing, then a verb — or type commands like <em>take eel</em>. No death, no dead ends, tiered hints.</p></section>
+<p>You are a thief on trial. Cross to the island castle, steal the <strong>nine named treasures</strong> before the ninth bell, and decide what they are really for. <strong>Tap a thing</strong> (the pills under “Tap a thing:”), then tap a full-sentence action like <em>Examine wreckage</em>. Tap a <strong>Go</strong> pill to move. Or type commands like <em>take eel</em> in the box. No death, no dead ends, tiered hints.</p></section>
 <section><h2>Saves</h2><p id="importError" class="importError" role="alert"></p>
 <div class="toolbar wrap" id="manualBar"></div>
 <div class="toolbar wrap"><button id="exportBtn">Export save file</button><button id="copyBtn">Copy save code</button>
@@ -52,9 +60,9 @@
 <footer><p>An original story. No death. No dead ends. Mind the cat.</p></footer>
 </div>
 </div>
-<script src="src/content.js?v=20261224-nb00003"></script>
-<script src="src/engine.js?v=20261224-nb00003"></script>
-<script src="src/save.js?v=20261224-nb00003"></script>
-<script src="src/app.js?v=20261224-nb00003"></script>
-<script src="src/pwa.js?v=20261224-nb00003"></script>
+<script src="src/content.js?v=20261224-nb00004"></script>
+<script src="src/engine.js?v=20261224-nb00004"></script>
+<script src="src/save.js?v=20261224-nb00004"></script>
+<script src="src/app.js?v=20261224-nb00004"></script>
+<script src="src/pwa.js?v=20261224-nb00004"></script>
 </body></html>

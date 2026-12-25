@@ -39,22 +39,30 @@ function render(text){
  if(text)appendEntry(text);
  const here=Object.values(C.objects).filter(o=>o.room===state.room&&!state.inventory.includes(o.id));
  $('objects').innerHTML=here.map(o=>`<button data-obj="${o.id}"${o.id===selected?' class="selected"':''}>${o.treasure?'✦ ':''}${o.name}</button>`).join('')||'<span class="none">No loose objects here.</span>';
- document.querySelectorAll('[data-obj]').forEach(b=>b.onclick=()=>{selected=b.dataset.obj;doAction({type:'examine',id:selected});});
+ document.querySelectorAll('[data-obj]').forEach(b=>b.onclick=()=>{selected=b.dataset.obj;render();});
  renderVerbs();
- $('exits').innerHTML=E.exitsFor(state.room).map(e=>`<button data-dir="${e.dir}">${e.dir} → ${C.rooms[e.to].name}${e.opts.tide?' 🌊':''}</button>`).join('')||'<span class="none">No exits.</span>';
+ $('exits').innerHTML=E.exitsFor(state.room).map(e=>`<button data-dir="${e.dir}">Go ${e.dir} to ${C.rooms[e.to].name}${e.opts.tide?' 🌊':''}</button>`).join('')||'<span class="none">No exits.</span>';
  document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>doAction({type:'move',dir:b.dataset.dir}));
  measureBar();
  if(text)scrollToLatest();
 }
+const PEOPLE=new Set(['tomas','biscuit','maud','bell-ringer','pell','gardener']);
 function renderVerbs(){const box=$('verbs');let html='';
  if(selected&&C.objects[selected]){const o=C.objects[selected];
   box.classList.add('active');
-  html='<span class="selname">'+o.name+':</span>'+
-   [['examine','Examine'],['take','Take'],['talk','Talk'],['use','Use']]
-    .map(x=>`<button data-verb="${x[0]}">${x[1]}</button>`).join('')+
+  const actions=[['examine','Examine '+o.name]];
+  if(o.portable)actions.push(['take','Take '+o.name]);
+  if(PEOPLE.has(o.id))actions.push(['talk','Talk to '+o.name]);
+  else actions.push(['use','Use '+o.name]);
+  html=actions.map(x=>`<button data-verb="${x[0]}">${x[1]}</button>`).join('')+
    '<button data-clear="1" aria-label="Deselect">✕</button>';
+  $('coachHint').textContent='Now tap an action for '+o.name+' — or type it below.';
  }else{box.classList.remove('active');
-  html='';}
+  html='';
+  const anyHere=Object.values(C.objects).some(o=>o.room===state.room&&!state.inventory.includes(o.id));
+  $('coachHint').textContent=anyHere
+   ?'Tap a thing to see what you can do with it. Tap Go to move. Or type below.'
+   :'Tap a Go button to move — or type a command below.';}
  if(state.room==='belfry'&&state.inventory.includes('ninth-tongue'))
   html+='<button data-end="leave">Leave with the nine</button><button data-end="stay">Stay as Keeper</button><button data-end="tenth">Ring the Tenth Bell</button>';
  if(state.room==='jetty')html+='<button data-end="leave">Ring jetty bell &amp; leave</button>';
@@ -97,6 +105,22 @@ if(loaded){state=loaded.state;undoStack=loaded.undo||[];
  render(E.recap(state)+'\n\n'+C.rooms[state.room].desc);
 }else{state=E.newState();persist();
  render('The ferryman rows the way other men keep secrets: steadily, and without looking at you.\n\n"Guild?" he says, halfway across.\n\n"Candidate," you say.\n\n"Ah." The island grows. The castle does not look defended. It looks kept — windows lit, chimneys smoking, laundry on the garden wall. Above the roof, a bell hangs in a tower, and the bell, you would swear, is listening.\n\n"Nine treasures," the ferryman says. "Before the ninth bell. I\'ll be here at dawn. Mind the tide. Mind the keeper. Mind—" he considers, "—the cat."\n\n'+C.rooms.jetty.desc);}
+/* First-run coach: three steps, shown once, then never again. */
+const COACH=[
+ ['Tap a thing','The pills under “Tap a thing:” are what is in this room — a person, a treasure, a locked door. Tap one and you will see exactly what you can do with it.'],
+ ['Choose an action','Actions are full sentences, like “Examine wreckage” or “Talk to Tomas the cook”. Tap one and the story answers above. The “Go:” pills move you — “Go east to The Shingle Beach”.'],
+ ['Or just type','Typing works too: try “take eel”, “talk to maud”, or “go east” in the box below. Tap or type — whichever feels natural.']];
+let coachAt=0;
+function showCoachStep(){$('coachStep').textContent='Step '+(coachAt+1)+' of 3';
+ $('coachTitle').textContent=COACH[coachAt][0];
+ $('coachText').textContent=COACH[coachAt][1];
+ $('coachNext').textContent=coachAt===2?'Start playing':'Next';}
+function closeCoach(){$('coach').hidden=true;
+ try{localStorage.setItem('ninth-bell-coach-seen','1');}catch(e){}
+ scrollToLatest();}
+$('coachNext').onclick=()=>{if(coachAt<2){coachAt++;showCoachStep();}else closeCoach();};
+$('coachSkip').onclick=closeCoach;
+try{if(!localStorage.getItem('ninth-bell-coach-seen')){showCoachStep();$('coach').hidden=false;}}catch(e){}
 $('cmdForm').onsubmit=e=>{e.preventDefault();const v=$('cmd').value;$('cmd').value='';if(v.trim())doAction(E.parse(state,v));};
 $('cmd').addEventListener('focus',()=>setTimeout(()=>{fitViewport();scrollToLatest();},80));
 $('hintBtn').onclick=()=>doAction({type:'hint'});
@@ -116,7 +140,7 @@ function closeMenu(){$('menuSheet').hidden=true;scrollToLatest();}
 $('menuBtn').onclick=openMenu;
 $('menuClose').onclick=closeMenu;
 $('menuSheet').addEventListener('click',e=>{if(e.target===$('menuSheet'))closeMenu();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();hidePanel();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('coach').hidden)closeCoach();closeMenu();hidePanel();}});
 $('exportBtn').onclick=()=>{const raw=saves.exportSave(state,undoStack);$('saveCode').value=raw;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
  a.download='ninth-bell-save.json';a.click();};

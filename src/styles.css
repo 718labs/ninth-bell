@@ -65,3 +65,12 @@ textarea{width:100%;margin-top:10px;background:var(--bg);color:var(--ink);
  .status{font-size:.85rem}.sheet{border-radius:18px;margin-bottom:4dvh}}
 @media(max-width:520px){.title{display:none}.artWrap{display:none}.text{font-size:1.02rem;padding:10px 12px 12px}button{padding:6px 10px}}
 .importError{color:#e88;min-height:0;margin:0}.importError:empty{display:none}
+
+.rowlabel{flex:none;font-size:.74rem;color:var(--muted);font-weight:bold;min-width:64px}
+.chiprow .rowlabel{text-align:right}
+.coachHint{font-size:.78rem;color:var(--muted);line-height:1.25;padding:1px 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coach{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px}
+.coachCard{width:min(440px,100%);background:var(--card);border:1px solid var(--accent);border-radius:18px;padding:18px;line-height:1.55}
+.coachCard h2{margin:.2em 0}
+.coachStep{font-size:.78rem;color:var(--accent);font-weight:bold;letter-spacing:.04em;text-transform:uppercase}
+#coachNext{background:var(--accent);color:#1a1405;font-weight:bold;border-color:var(--accent)}

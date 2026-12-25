@@ -65,7 +65,7 @@ test('ux: illustration collapsible/small, verb sheet above bar, saves in sheet',
  assert.doesNotMatch(app,/status.*Tide:|status.*Score|status.*Letters/);
  // phone chrome: title + illustration hidden, short command bar
  assert.match(css,/@media\(max-width:520px\)\{\.title\{display:none\}\.artWrap\{display:none\}/);
- assert.doesNotMatch(html,/barlabel|Wait for tide|Saves &amp; help/);
+ assert.doesNotMatch(html,/Wait for tide|Saves &amp; help/);
  assert.match(css,/\.menuSheet\{position:fixed;inset:0/);
  assert.match(css,/\.panel\{flex:none;[^}]*max-height:38dvh;overflow-y:auto/);});
 
@@ -76,4 +76,40 @@ test('ux: phone-width rows scroll sideways instead of wrapping tall',()=>{
 
 test('ux: version bumped consistently for cache busting',()=>{
  const versions=new Set([...(html+sw).matchAll(/20261224-nb\d+/g)].map(m=>m[0]));
- assert.deepEqual([...versions],['20261224-nb00003']);});
+ assert.deepEqual([...versions],['20261224-nb00004']);});
+
+test('ux: pills explain themselves (labels, full-sentence actions, coach)',()=>{
+ // tiny row labels say what the pills are
+ assert.match(html,/<span class="rowlabel">Tap a thing:<\/span>/);
+ assert.match(html,/<span class="rowlabel">Go:<\/span>/);
+ assert.match(css,/\.rowlabel\{/);
+ // tapping a thing only selects it; actions are full sentences
+ assert.match(app,/selected=b\.dataset\.obj;render\(\);/);
+ assert.doesNotMatch(app,/selected=b\.dataset\.obj;doAction/);
+ assert.match(app,/'Examine '\+o\.name/);
+ assert.match(app,/'Take '\+o\.name/);
+ assert.match(app,/'Talk to '\+o\.name/);
+ assert.match(app,/PEOPLE\.has\(o\.id\)/); // Talk only for people/cat
+ assert.match(app,/if\(o\.portable\)actions\.push/); // Take only if portable
+ // exits are full sentences too
+ assert.match(app,/Go \$\{e\.dir\} to \$\{C\.rooms\[e\.to\]\.name\}/);
+ // contextual hint line above the pills
+ assert.match(html,/id="coachHint"/);
+ assert.match(app,/Now tap an action for/);
+ assert.match(app,/Tap a thing to see what you can do with it/);
+ // typing is explained in the placeholder
+ assert.match(html,/placeholder="Or type a command — e\.g\. take eel"/);
+ // first-run 3-step coach, shown once, skippable
+ assert.match(html,/id="coach"/);
+ assert.match(html,/id="coachNext"/);
+ assert.match(html,/id="coachSkip"/);
+ assert.match(app,/Step '\+\(coachAt\+1\)\+' of 3'/);
+ assert.match(app,/ninth-bell-coach-seen/);
+ assert.match(app,/Tap a thing/);
+ assert.match(app,/Choose an action/);
+ assert.match(app,/Or just type/);
+ assert.match(css,/\.coach\{position:fixed/);
+ // coach lives in the play shell and stays save-free like the rest of it
+ const shell=html.slice(0,html.indexOf('id="menuSheet"'));
+ assert.ok(shell.includes('id="coach"'));
+ assert.doesNotMatch(shell,/save/i);});
