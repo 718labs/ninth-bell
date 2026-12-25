@@ -16,6 +16,12 @@ function beep(f){if(!soundOn)return;try{audio=audio||new(window.AudioContext||wi
  g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.6);
  o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.65);}catch(e){}}
 function persist(){try{saves.autosave(state,undoStack.slice(-30));}catch(e){}}
+/* Boot narration is composed exactly once: a new game gets the opening
+   plus the jetty description (which no longer retells the opening), a
+   returning game gets the recap alone — never recap plus room text. */
+const OPENING='The ferryman rows the way other men keep secrets: steadily, and without looking at you.\n\n"Guild?" he says, halfway across.\n\n"Candidate," you say.\n\n"Ah." The island grows. The castle does not look defended. It looks kept — windows lit, chimneys smoking, laundry on the garden wall. Above the roof, a bell hangs in a tower, and the bell, you would swear, is listening.\n\n"Nine treasures," the ferryman says. "Before the ninth bell. I\'ll be here at dawn. Mind the tide. Mind the keeper. Mind—" he considers, "—the cat."';
+function openingText(){return OPENING+'\n\n'+C.rooms.jetty.desc;}
+function resumeText(){return state.turns?E.recap(state):openingText();}
 /* Transcript: results append as entries and the newest is always scrolled
    into view. The command bar never moves, so reading and acting no longer
    fight over the same scroll position. */
@@ -83,7 +89,7 @@ function renderManual(){$('manualBar').innerHTML=[1,2,3].map(n=>{const info=save
  document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{saves.saveManual(+b.dataset.save,state,undoStack);renderManual();});
  document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const r=saves.loadManual(+b.dataset.load);
   if(r){state=r.state;undoStack=r.undo||[];selected=null;lastRoomShown=null;persist();closeMenu();
-   render(E.recap(state)+'\n\n'+C.rooms[state.room].desc);}});}
+   render(resumeText());}});}
 /* Keep the shell exactly the visible height, keyboard included: when the
    on-screen keyboard opens, visualViewport shrinks and the command bar
    rides up with it instead of hiding behind the keyboard. */
@@ -102,9 +108,9 @@ if(window.matchMedia('(min-width:760px)').matches)$('artWrap').open=true;
 /* boot with crash recovery */
 const loaded=saves.load();
 if(loaded){state=loaded.state;undoStack=loaded.undo||[];
- render(E.recap(state)+'\n\n'+C.rooms[state.room].desc);
+ render(resumeText());
 }else{state=E.newState();persist();
- render('The ferryman rows the way other men keep secrets: steadily, and without looking at you.\n\n"Guild?" he says, halfway across.\n\n"Candidate," you say.\n\n"Ah." The island grows. The castle does not look defended. It looks kept — windows lit, chimneys smoking, laundry on the garden wall. Above the roof, a bell hangs in a tower, and the bell, you would swear, is listening.\n\n"Nine treasures," the ferryman says. "Before the ninth bell. I\'ll be here at dawn. Mind the tide. Mind the keeper. Mind—" he considers, "—the cat."\n\n'+C.rooms.jetty.desc);}
+ render(openingText());}
 /* First-run coach: three steps, shown once, then never again. */
 const COACH=[
  ['Tap a thing','The pills under “Tap a thing:” are what is in this room — a person, a treasure, a locked door. Tap one and you will see exactly what you can do with it.'],
@@ -127,7 +133,7 @@ $('hintBtn').onclick=()=>doAction({type:'hint'});
 $('invBtn').onclick=()=>doAction({type:'inventory'});
 $('waitBtn').onclick=()=>doAction({type:'wait'});
 $('undoBtn').onclick=()=>{if(!undoStack.length){showPanel('Nothing to undo.');return;}
- state=undoStack.pop();selected=null;persist();render('Undone. '+E.recap(state)+'\n\n'+C.rooms[state.room].desc);};
+ state=undoStack.pop();selected=null;persist();render('Undone. '+resumeText());};
 $('mapBtn').onclick=()=>{const lines=Object.values(C.rooms).map(r=>(state.visited[r.id]?(r.id===state.room?'▶ ':'✓ ')+r.name:'· ???'));
  showPanel('Map — places you have been ('+Object.keys(state.visited).length+'/32):\n'+lines.join('\n'));};
 $('journalBtn').onclick=()=>{const letters=Object.keys(state.letters).map(id=>C.objects[id].examine).join('\n');
@@ -148,13 +154,13 @@ $('copyBtn').onclick=async()=>{const raw=saves.exportSave(state,undoStack);$('sa
  try{await navigator.clipboard.writeText(raw);}catch(e){$('saveCode').select();}};
 function importRaw(raw){try{const r=saves.importSave(raw);state=r.state;undoStack=r.undo||[];
  selected=null;lastRoomShown=null;persist();closeMenu();
- render(E.recap(state)+'\n\n'+C.rooms[state.room].desc);}
+ render(resumeText());}
  catch(e){$('importError').textContent='Import rejected: '+e.message+'.';}}
 $('pasteBtn').onclick=()=>importRaw($('saveCode').value);
 $('importFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(importRaw);};
 $('restartBtn').onclick=()=>{if(confirm('Restart the story?')){
  undoStack.push(JSON.parse(JSON.stringify(state)));state=E.newState();selected=null;lastRoomShown=null;
- persist();closeMenu();render(C.rooms.jetty.desc);}};
+ persist();closeMenu();render(openingText());}};
 window.addEventListener('beforeunload',()=>{try{saves.autosave(state,undoStack.slice(-30));}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{saves.autosave(state,undoStack.slice(-30));}catch(e){}});
 })();

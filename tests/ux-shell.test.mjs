@@ -76,7 +76,7 @@ test('ux: phone-width rows scroll sideways instead of wrapping tall',()=>{
 
 test('ux: version bumped consistently for cache busting',()=>{
  const versions=new Set([...(html+sw).matchAll(/20261224-nb\d+/g)].map(m=>m[0]));
- assert.deepEqual([...versions],['20261224-nb00004']);});
+ assert.deepEqual([...versions],['20261224-nb00005']);});
 
 test('ux: pills explain themselves (labels, full-sentence actions, coach)',()=>{
  // tiny row labels say what the pills are
@@ -113,3 +113,20 @@ test('ux: pills explain themselves (labels, full-sentence actions, coach)',()=>{
  const shell=html.slice(0,html.indexOf('id="menuSheet"'));
  assert.ok(shell.includes('id="coach"'));
  assert.doesNotMatch(shell,/save/i);});
+
+test('ux: opening narration is not retold (dedupe regression)',()=>{
+ const content=readFileSync(new URL('../src/content.js',import.meta.url),'utf8');
+ const count=(hay,needle)=>hay.split(needle).length-1;
+ // the ferryman dialogue lives in the opening only, not the jetty room text
+ assert.equal(count(app+content,'rows the way other men keep secrets'),1);
+ assert.equal(count(app+content,'Nine treasures'),1);
+ assert.equal(count(app+content,'Mind the tide. Mind the keeper'),1);
+ // boot: new/fresh -> opening once; returning -> recap alone, no room text
+ assert.match(app,/function openingText\(\)\{return OPENING\+'\\n\\n'\+C\.rooms\.jetty\.desc;\}/);
+ assert.match(app,/function resumeText\(\)\{return state\.turns\?E\.recap\(state\):openingText\(\);\}/);
+ assert.match(app,/render\(resumeText\(\)\);\n\}else\{state=E\.newState\(\);persist\(\);\n render\(openingText\(\)\);/);
+ // no render path concatenates recap with a room description anymore
+ assert.doesNotMatch(app,/E\.recap\(state\)\+/);
+ assert.equal(count(app,'render(openingText())'),2); // first boot + restart
+ assert.equal(count(app,'render(resumeText())'),3); // boot, manual load, import
+});

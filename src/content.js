@@ -1,7 +1,7 @@
 (function(g){'use strict';
 // [id,name,zone,desc,pearl]
 const R=[
-['jetty','The Jetty','shore','The ferryman rows the way other men keep secrets: steadily, and without looking at you. "Nine treasures," he says. "Before the ninth bell. Mind the tide. Mind the keeper. Mind—" he considers, "—the cat." The causeway runs dry to the island, an invitation with conditions. A jetty bell hangs here; ring it and he will take you home, finished or not.','He stood here the first night, listening to water decide.'],
+['jetty','The Jetty','shore','Wet planks, tarred rope, and a causeway running dry to the island: an invitation with conditions. A jetty bell hangs here; ring it and the ferryman will take you home, finished or not.','He stood here the first night, listening to water decide.'],
 ['causeway','The Causeway','shore','A stone spine across the mud, barnacled and smug. Wreckage from some older candidate\'s boat leans in the weed. Tide marks climb the posts like a chart of second thoughts.','Carts once crossed here at hours no moon allowed.'],
 ['tide-pools','The Tide Pools','shore','Rock pools hold small, bright kingdoms. In the deepest, behind woven bronze, something green and glass bends toward the sea. Anemones guard it with the confidence of flowers that bite. A grate below is eel-sized.','He named every pool. The pools did not object.'],
 ['sea-cave','The Sea Cave','shore','A mouth in the rock, smelling of salt and old smuggling. Crates, a cache, and a crawl-hole leading up into darkness. Someone came this way recently and left bootprints with opinions.','Smugglers paid him in wine. He paid them in silence.'],
