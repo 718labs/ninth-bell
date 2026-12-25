@@ -25,14 +25,17 @@ Original thief text adventure, client-only PWA, from `ninth-bell-design.md`.
   checksum-verified on import, current game untouched on rejection.
 - Schema migration v1→v2 on load/import.
 
-## Mobile UX shell (nb00002)
+## Mobile UX shell (nb00003)
 100dvh flex app shell; transcript is the only scroll region and auto-scrolls
 to the newest entry (highlighted, room-headed). Compact sticky top status;
 sticky bottom command bar (verb sheet, things here, exits, typed input,
 tools) with safe-area padding, always visible. visualViewport sizing keeps
 the bar above the on-screen keyboard; 16px input stops iOS focus zoom.
-Illustration collapsible (closed on phones). Saves/help/install live in a
-bottom sheet; map/journal/ending panel sits above the command bar.
+Illustration collapsible (hidden on phones, title hidden too — screen
+real estate goes to the story). Autosave is silent: no save-state text in
+the top bar, transcript, or command bar; manual slots and export/import
+live only deep in the ☰ help sheet. Status shows room, bell, treasures
+only. Map/journal/ending panel sits above the command bar.
 
 ## Tests (`npm test`, 9 + UX shell)
 Graph reachability (32/32), full headless walkthrough to Tenth Bell ending
@@ -43,4 +46,4 @@ export/import roundtrip, manual slots, v1 migration, journal cap/recap.
 ## PWA
 Manifest, 192/512/maskable + Apple-touch + favicons (original bell art),
 service worker precache + network-first navigation, versioned assets
-`20261224-nb00002`, install section in page.
+`20261224-nb00003`, install section in page.

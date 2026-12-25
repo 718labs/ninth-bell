@@ -50,7 +50,22 @@ test('ux: illustration collapsible/small, verb sheet above bar, saves in sheet',
  assert.match(css,/\.verbsheet\.active\{/);
  assert.ok(html.indexOf('id="verbs"')<html.indexOf('id="objects"'));
  assert.match(html,/id="menuSheet"/);
- assert.ok(html.indexOf('id="saveStatus"')>html.indexOf('id="menuSheet"'));
+ assert.ok(!html.includes('id="saveStatus"'));
+ // no save text anywhere in normal play: shell before the sheet is save-free
+ const shell=html.slice(0,html.indexOf('id="menuSheet"'));
+ assert.doesNotMatch(shell,/save/i);
+ // export/import/manual live only deep in the sheet
+ for(const id of ['id="manualBar"','id="exportBtn"','id="importFile"','id="saveCode"'])
+  assert.ok(html.indexOf(id)>html.indexOf('id="menuSheet"'),id+' in sheet');
+ // autosave is silent: no status writes, no recovery/import notices in transcript
+ assert.doesNotMatch(app,/saveStatus|Autosaved|Recovered from|Save imported|Saved to slot/);
+ assert.match(app,/function persist\(\)\{try\{saves\.autosave/);
+ // compact status: room, bell, treasures only
+ assert.match(app,/room\.name\+' · 🔔 '\+state\.bell\+' · ✦ '/);
+ assert.doesNotMatch(app,/status.*Tide:|status.*Score|status.*Letters/);
+ // phone chrome: title + illustration hidden, short command bar
+ assert.match(css,/@media\(max-width:520px\)\{\.title\{display:none\}\.artWrap\{display:none\}/);
+ assert.doesNotMatch(html,/barlabel|Wait for tide|Saves &amp; help/);
  assert.match(css,/\.menuSheet\{position:fixed;inset:0/);
  assert.match(css,/\.panel\{flex:none;[^}]*max-height:38dvh;overflow-y:auto/);});
 
@@ -61,4 +76,4 @@ test('ux: phone-width rows scroll sideways instead of wrapping tall',()=>{
 
 test('ux: version bumped consistently for cache busting',()=>{
  const versions=new Set([...(html+sw).matchAll(/20261224-nb\d+/g)].map(m=>m[0]));
- assert.deepEqual([...versions],['20261224-nb00002']);});
+ assert.deepEqual([...versions],['20261224-nb00003']);});

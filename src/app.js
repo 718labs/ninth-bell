@@ -15,9 +15,7 @@ function beep(f){if(!soundOn)return;try{audio=audio||new(window.AudioContext||wi
  const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f||660;o.type='sine';
  g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.6);
  o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.65);}catch(e){}}
-function persist(){try{const r=saves.autosave(state,undoStack.slice(-30));
- $('saveStatus').textContent='Autosaved '+new Date(r.savedAt).toLocaleTimeString()+' (slot '+r.slot+', checksum verified). Crash-safe: the other slot still holds your previous step.';
- }catch(e){$('saveStatus').textContent='Autosave failed: '+e.message+' — export a save code below to be safe.';}}
+function persist(){try{saves.autosave(state,undoStack.slice(-30));}catch(e){}}
 /* Transcript: results append as entries and the newest is always scrolled
    into view. The command bar never moves, so reading and acting no longer
    fight over the same scroll position. */
@@ -37,7 +35,7 @@ function appendEntry(text){
  scrollToLatest();}
 function render(text){
  const room=C.rooms[state.room];$('art').innerHTML=art(room.zone);
- $('status').textContent=room.name+' · Tide: '+state.tide+' · Bell '+state.bell+' · ✦ '+E.treasuresHeld(state).length+'/9 · Letters '+Object.keys(state.letters).length+'/9 · Score '+state.score;
+ $('status').textContent=room.name+' · 🔔 '+state.bell+' · ✦ '+E.treasuresHeld(state).length+'/9';
  if(text)appendEntry(text);
  const here=Object.values(C.objects).filter(o=>o.room===state.room&&!state.inventory.includes(o.id));
  $('objects').innerHTML=here.map(o=>`<button data-obj="${o.id}"${o.id===selected?' class="selected"':''}>${o.treasure?'✦ ':''}${o.name}</button>`).join('')||'<span class="none">No loose objects here.</span>';
@@ -45,7 +43,7 @@ function render(text){
  renderVerbs();
  $('exits').innerHTML=E.exitsFor(state.room).map(e=>`<button data-dir="${e.dir}">${e.dir} → ${C.rooms[e.to].name}${e.opts.tide?' 🌊':''}</button>`).join('')||'<span class="none">No exits.</span>';
  document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>doAction({type:'move',dir:b.dataset.dir}));
- renderManual();measureBar();
+ measureBar();
  if(text)scrollToLatest();
 }
 function renderVerbs(){const box=$('verbs');let html='';
@@ -56,7 +54,7 @@ function renderVerbs(){const box=$('verbs');let html='';
     .map(x=>`<button data-verb="${x[0]}">${x[1]}</button>`).join('')+
    '<button data-clear="1" aria-label="Deselect">✕</button>';
  }else{box.classList.remove('active');
-  html='<span class="hintline">Tap a thing, then a verb — or an exit.</span>';}
+  html='';}
  if(state.room==='belfry'&&state.inventory.includes('ninth-tongue'))
   html+='<button data-end="leave">Leave with the nine</button><button data-end="stay">Stay as Keeper</button><button data-end="tenth">Ring the Tenth Bell</button>';
  if(state.room==='jetty')html+='<button data-end="leave">Ring jetty bell &amp; leave</button>';
@@ -74,7 +72,7 @@ function showPanel(t){$('panelText').textContent=t;$('panel').hidden=false;measu
 function hidePanel(){$('panel').hidden=true;measureBar();scrollToLatest();}
 function renderManual(){$('manualBar').innerHTML=[1,2,3].map(n=>{const info=saves.manualInfo(n);
  return `<button data-save="${n}">Save ${n}</button><button data-load="${n}" ${info?'':'disabled'}>Load ${n}${info?' ('+C.rooms[info.room].name+')':''}</button>`;}).join('');
- document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{saves.saveManual(+b.dataset.save,state,undoStack);render();showPanel('Saved to slot '+b.dataset.save+'.');});
+ document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{saves.saveManual(+b.dataset.save,state,undoStack);renderManual();});
  document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const r=saves.loadManual(+b.dataset.load);
   if(r){state=r.state;undoStack=r.undo||[];selected=null;lastRoomShown=null;persist();closeMenu();
    render(E.recap(state)+'\n\n'+C.rooms[state.room].desc);}});}
@@ -96,7 +94,7 @@ if(window.matchMedia('(min-width:760px)').matches)$('artWrap').open=true;
 /* boot with crash recovery */
 const loaded=saves.load();
 if(loaded){state=loaded.state;undoStack=loaded.undo||[];
- render((loaded.recovered?'Recovered from the backup save slot — the newest copy was damaged and has been quarantined, not overwritten.\n\n':'')+E.recap(state)+'\n\n'+C.rooms[state.room].desc);
+ render(E.recap(state)+'\n\n'+C.rooms[state.room].desc);
 }else{state=E.newState();persist();
  render('The ferryman rows the way other men keep secrets: steadily, and without looking at you.\n\n"Guild?" he says, halfway across.\n\n"Candidate," you say.\n\n"Ah." The island grows. The castle does not look defended. It looks kept — windows lit, chimneys smoking, laundry on the garden wall. Above the roof, a bell hangs in a tower, and the bell, you would swear, is listening.\n\n"Nine treasures," the ferryman says. "Before the ninth bell. I\'ll be here at dawn. Mind the tide. Mind the keeper. Mind—" he considers, "—the cat."\n\n'+C.rooms.jetty.desc);}
 $('cmdForm').onsubmit=e=>{e.preventDefault();const v=$('cmd').value;$('cmd').value='';if(v.trim())doAction(E.parse(state,v));};
@@ -113,7 +111,7 @@ $('journalBtn').onclick=()=>{const letters=Object.keys(state.letters).map(id=>C.
 $('panelClose').onclick=hidePanel;
 $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent='Sound: '+(soundOn?'on':'off');beep(880);};
 $('themeBtn').onclick=()=>document.body.classList.toggle('light');
-function openMenu(){$('menuSheet').hidden=false;}
+function openMenu(){renderManual();$('importError').textContent='';$('menuSheet').hidden=false;}
 function closeMenu(){$('menuSheet').hidden=true;scrollToLatest();}
 $('menuBtn').onclick=openMenu;
 $('menuClose').onclick=closeMenu;
@@ -123,14 +121,14 @@ $('exportBtn').onclick=()=>{const raw=saves.exportSave(state,undoStack);$('saveC
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
  a.download='ninth-bell-save.json';a.click();};
 $('copyBtn').onclick=async()=>{const raw=saves.exportSave(state,undoStack);$('saveCode').value=raw;
- try{await navigator.clipboard.writeText(raw);showPanel('Save code copied.');}catch(e){$('saveCode').select();}};
+ try{await navigator.clipboard.writeText(raw);}catch(e){$('saveCode').select();}};
 function importRaw(raw){try{const r=saves.importSave(raw);state=r.state;undoStack=r.undo||[];
  selected=null;lastRoomShown=null;persist();closeMenu();
- render('Save imported and checksum-verified.\n\n'+E.recap(state)+'\n\n'+C.rooms[state.room].desc);}
- catch(e){showPanel('Import rejected: '+e.message+'. Your current game was not touched.');}}
+ render(E.recap(state)+'\n\n'+C.rooms[state.room].desc);}
+ catch(e){$('importError').textContent='Import rejected: '+e.message+'.';}}
 $('pasteBtn').onclick=()=>importRaw($('saveCode').value);
 $('importFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(importRaw);};
-$('restartBtn').onclick=()=>{if(confirm('Restart the story? Manual saves and exported codes still work.')){
+$('restartBtn').onclick=()=>{if(confirm('Restart the story?')){
  undoStack.push(JSON.parse(JSON.stringify(state)));state=E.newState();selected=null;lastRoomShown=null;
  persist();closeMenu();render(C.rooms.jetty.desc);}};
 window.addEventListener('beforeunload',()=>{try{saves.autosave(state,undoStack.slice(-30));}catch(e){}});
