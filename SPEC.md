@@ -1,0 +1,37 @@
+# The Ninth Bell — SPEC
+
+Original thief text adventure, client-only PWA, from `ninth-bell-design.md`.
+
+## Game
+- 32 rooms (shore/castle/undercroft), 9 treasures each with clues + alternate
+  solution, 9 Veyr letters, tide states (low/turning/high, wait-able, no-trap
+  exits), bells advance on treasures, household characters (Maud, Tomas,
+  Pell, bell-ringer, gardener, Biscuit), trust/kindness, discoveries, score
+  and ranks, 5 endings (Ferryman's Price, Guild, Keeper, Tenth Bell,
+  Honest Thief).
+- Tap-first: exits, objects, verbs; typing optional with forgiving parser.
+- Tiered hints (3 per treasure), fill-in map, journal, resume recap,
+  spot SVG illustration per zone, optional WebAudio bell, dark/light themes.
+
+## Rock-solid state (the point)
+- Autosave after **every action** (and on hide/unload).
+- **Dual-slot A/B**: write inactive slot → verify readback checksum → flip
+  pointer. Crash mid-write leaves previous slot intact and pointed to.
+- Envelope: schema version, timestamp, cyrb53 checksum over payload.
+- Boot validates checksum; corrupt slot is **quarantined** (preserved under a
+  quarantine key, never overwritten) and boot falls back to the older slot.
+- Journal of last 50 actions inside state; undo stack (30) persisted.
+- 3 manual save slots; export/import save JSON file and copy/paste code,
+  checksum-verified on import, current game untouched on rejection.
+- Schema migration v1→v2 on load/import.
+
+## Tests (`npm test`, 9)
+Graph reachability (32/32), full headless walkthrough to Tenth Bell ending
+(9 treasures + 9 letters), alternate solutions, all endings, parser/hints,
+crash-mid-write recovery + quarantine, checksum tamper rejection,
+export/import roundtrip, manual slots, v1 migration, journal cap/recap.
+
+## PWA
+Manifest, 192/512/maskable + Apple-touch + favicons (original bell art),
+service worker precache + network-first navigation, versioned assets
+`20261224-nb00001`, install section in page.
