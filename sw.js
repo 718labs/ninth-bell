@@ -1,5 +1,5 @@
-const CACHE="ninth-bell-20261224-nb00001";
-const SHELL=["./","./index.html","./manifest.webmanifest","./src/styles.css?v=20261224-nb00001","./src/content.js?v=20261224-nb00001","./src/engine.js?v=20261224-nb00001","./src/save.js?v=20261224-nb00001","./src/app.js?v=20261224-nb00001","./src/pwa.js?v=20261224-nb00001","./favicon.ico","./favicon-32.png","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./maskable-512.png"];
+const CACHE="ninth-bell-20261224-nb00002";
+const SHELL=["./","./index.html","./manifest.webmanifest","./src/styles.css?v=20261224-nb00002","./src/content.js?v=20261224-nb00002","./src/engine.js?v=20261224-nb00002","./src/save.js?v=20261224-nb00002","./src/app.js?v=20261224-nb00002","./src/pwa.js?v=20261224-nb00002","./favicon.ico","./favicon-32.png","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./maskable-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;

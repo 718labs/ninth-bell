@@ -1,0 +1,64 @@
+import test from 'node:test';import assert from 'node:assert';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
+const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+
+test('ux: 100dvh flex shell, transcript is the only scroll region',()=>{
+ assert.match(css,/--app-height:100dvh/);
+ assert.match(css,/body\{[^}]*height:var\(--app-height,100dvh\);overflow:hidden/);
+ assert.match(css,/\.app\{height:100%;[^}]*display:flex;flex-direction:column/);
+ assert.match(css,/\.text\{flex:1;min-height:0;overflow-y:auto/);
+ // no other full-page scroll containers besides transcript/panel/sheet
+ assert.doesNotMatch(css,/^\.wrap\{/m);});
+
+test('ux: sticky compact top status and sticky bottom command bar with safe-area',()=>{
+ assert.match(css,/\.topbar\{flex:none;position:sticky;top:0/);
+ assert.match(css,/\.commandbar\{flex:none;position:sticky;bottom:0/);
+ assert.match(css,/env\(safe-area-inset-bottom\)/);
+ assert.match(css,/env\(safe-area-inset-top\)/);
+ // DOM order: status, transcript, panel, then command bar last in shell
+ const order=['id="status"','id="text"','id="panel"','id="commandbar"']
+  .map(s=>html.indexOf(s));
+ assert.ok(order.every((v,i)=>v>=0&&(i===0||v>order[i-1])),JSON.stringify(order));
+ // verbs, objects, exits, input and tools all live inside the command bar
+ const bar=html.slice(html.indexOf('id="commandbar"'),html.indexOf('</section>',html.indexOf('id="commandbar"')));
+ for(const id of ['id="verbs"','id="objects"','id="exits"','id="cmdForm"','id="cmd"','id="hintBtn"'])
+  assert.ok(bar.includes(id),id+' in command bar');});
+
+test('ux: transcript appends entries and auto-scrolls to newest result',()=>{
+ assert.match(app,/appendChild\(div\)/);
+ assert.match(app,/t\.scrollTop=t\.scrollHeight/);
+ assert.match(app,/requestAnimationFrame\(go\)/);
+ assert.match(app,/entry latest/);
+ assert.match(app,/roomhead/); // room name heads the newest entry
+ assert.doesNotMatch(app,/\$\('text'\)\.textContent=/); // never replaces transcript
+ assert.match(css,/\.entry\.latest\{/);});
+
+test('ux: keyboard cannot hide the input (visualViewport + resizes-content + 16px)',()=>{
+ assert.match(html,/interactive-widget=resizes-content/);
+ assert.match(app,/window\.visualViewport\.addEventListener\('resize'/);
+ assert.match(app,/--app-height/);
+ assert.match(app,/\$\('cmd'\)\.addEventListener\('focus'/);
+ assert.match(css,/#cmd\{[^}]*font-size:16px/);});
+
+test('ux: illustration collapsible/small, verb sheet above bar, saves in sheet',()=>{
+ assert.match(html,/<details id="artWrap"/);
+ assert.match(css,/#art svg\{width:100%;height:84px/);
+ assert.match(app,/min-width:760px/); // open on desktop, closed on phones
+ assert.match(css,/\.verbsheet\.active\{/);
+ assert.ok(html.indexOf('id="verbs"')<html.indexOf('id="objects"'));
+ assert.match(html,/id="menuSheet"/);
+ assert.ok(html.indexOf('id="saveStatus"')>html.indexOf('id="menuSheet"'));
+ assert.match(css,/\.menuSheet\{position:fixed;inset:0/);
+ assert.match(css,/\.panel\{flex:none;[^}]*max-height:38dvh;overflow-y:auto/);});
+
+test('ux: phone-width rows scroll sideways instead of wrapping tall',()=>{
+ assert.match(css,/\.chips\{display:flex;flex-wrap:nowrap;[^}]*overflow-x:auto/);
+ assert.match(css,/\.toolbar\{display:flex;flex-wrap:nowrap;[^}]*overflow-x:auto/);
+ assert.match(css,/button,[^{]*\{[^}]*white-space:nowrap;flex:none/);});
+
+test('ux: version bumped consistently for cache busting',()=>{
+ const versions=new Set([...(html+sw).matchAll(/20261224-nb\d+/g)].map(m=>m[0]));
+ assert.deepEqual([...versions],['20261224-nb00002']);});

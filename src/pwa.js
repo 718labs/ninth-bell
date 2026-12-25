@@ -27,7 +27,7 @@ function showHint(mode) {
   bar.setAttribute("role", "region");
   bar.setAttribute("aria-label", "Install app");
   bar.style.cssText =
-    "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:480px;margin:0 auto;" +
+    "position:fixed;left:12px;right:12px;bottom:calc(var(--bar-height,240px) + 12px);z-index:9999;max-width:480px;margin:0 auto;" +
     "display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;" +
     "background:rgba(15,23,42,.96);color:#F8FAFC;border:1px solid rgba(52,211,153,.45);" +
     "box-shadow:0 12px 32px rgba(0,0,0,.35);font:500 14px/1.35 Inter,system-ui,sans-serif";

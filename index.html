@@ -1,51 +1,62 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>The Ninth Bell — a thief text adventure</title>
 <meta name="description" content="The Ninth Bell: an original thief text adventure. A tidal island castle, nine treasures, one night. Tap-first, save anywhere.">
 <meta name="theme-color" content="#10131f"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ninth Bell">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="src/styles.css?v=20261224-nb00001"></head><body>
-<main class="wrap">
-<header><h1>🔔 The Ninth Bell</h1><p class="tag">Nine treasures. One tidal castle. Before dawn.</p>
-<div class="status" id="status" aria-live="polite"></div></header>
-<section class="card how"><h2>How it works</h2>
-<p>You are a thief on trial. Cross to the island castle, steal the <strong>nine named treasures</strong> before the ninth bell, and decide what they are really for. <strong>Tap</strong> exits, objects and verbs — or type commands like <em>take eel</em>. No death, no dead ends, tiered hints. Your game <strong>autosaves after every action</strong> to dual crash-proof slots; close it mid-sentence and resume where you left off.</p></section>
-<section class="card game">
-<div id="art" aria-hidden="true"></div>
+<link rel="stylesheet" href="src/styles.css?v=20261224-nb00002"></head><body>
+<div class="app" id="app">
+<header class="topbar">
+<div class="title">🔔 The Ninth Bell</div>
+<div class="status" id="status" aria-live="polite"></div>
+<button id="menuBtn" class="menuBtn" aria-haspopup="dialog">Saves &amp; help</button>
+</header>
+<details id="artWrap" class="artWrap"><summary>Illustration</summary><div id="art" aria-hidden="true"></div></details>
 <div id="recap" class="recap" hidden></div>
-<div id="text" class="text" aria-live="polite" tabindex="0"></div>
-<div id="objects" class="chips" aria-label="Things here"></div>
-<div id="verbs" class="chips verbs" aria-label="Actions"></div>
-<nav id="exits" class="chips exits" aria-label="Exits"></nav>
-<form id="cmdForm"><input id="cmd" autocomplete="off" placeholder="Type a command — e.g. examine eel, north, hint" aria-label="Command">
+<main id="text" class="text" aria-live="polite" tabindex="0" aria-label="Story transcript"></main>
+<section id="panel" class="panel" hidden aria-label="Information panel">
+<button id="panelClose" class="panelClose" aria-label="Close panel">✕</button>
+<div id="panelText"></div>
+</section>
+<section class="commandbar" id="commandbar" aria-label="Commands">
+<div id="verbs" class="verbsheet" aria-label="Actions for selected thing"></div>
+<div class="chiprow"><span class="barlabel">Here</span><div id="objects" class="chips" aria-label="Things here"></div></div>
+<div class="chiprow"><span class="barlabel">Go</span><nav id="exits" class="chips exits" aria-label="Exits"></nav></div>
+<form id="cmdForm"><input id="cmd" autocomplete="off" autocapitalize="off" enterkeyhint="go" placeholder="Type a command — e.g. examine eel, north, hint" aria-label="Command">
 <button type="submit">Do it</button></form>
-<div class="toolbar">
+<div class="toolbar" aria-label="Tools">
 <button id="hintBtn">Hint</button><button id="invBtn">Inventory</button><button id="mapBtn">Map</button>
 <button id="journalBtn">Journal</button><button id="undoBtn">Undo</button><button id="waitBtn">Wait for tide</button>
 <button id="soundBtn">Sound: off</button><button id="themeBtn">Theme</button>
 </div>
-<div id="panel" class="panel" hidden></div>
 </section>
-<section class="card saves"><h2>Saves — rock solid, on purpose</h2>
+</div>
+<div id="menuSheet" class="menuSheet" hidden role="dialog" aria-modal="true" aria-label="Saves and help">
+<div class="sheet">
+<button id="menuClose" class="panelClose" aria-label="Close saves and help">✕</button>
+<section><h2>How it works</h2>
+<p>You are a thief on trial. Cross to the island castle, steal the <strong>nine named treasures</strong> before the ninth bell, and decide what they are really for. <strong>Tap</strong> a thing, then a verb — or type commands like <em>take eel</em>. No death, no dead ends, tiered hints. Your game <strong>autosaves after every action</strong> to dual crash-proof slots; close it mid-sentence and resume where you left off.</p></section>
+<section><h2>Saves — rock solid, on purpose</h2>
 <p id="saveStatus">Autosave: dual-slot with checksum. A crash can cost you at most the action you were taking.</p>
-<div class="toolbar" id="manualBar"></div>
-<div class="toolbar"><button id="exportBtn">Export save file</button><button id="copyBtn">Copy save code</button>
+<div class="toolbar wrap" id="manualBar"></div>
+<div class="toolbar wrap"><button id="exportBtn">Export save file</button><button id="copyBtn">Copy save code</button>
 <label class="fileBtn">Import save<input id="importFile" type="file" accept=".json,.txt" hidden></label>
 <button id="pasteBtn">Paste save code</button><button id="restartBtn">Restart story</button></div>
 <textarea id="saveCode" rows="3" placeholder="Save code appears here for copying, or paste one and tap Paste save code" aria-label="Save code"></textarea>
 </section>
-<section class="card"><h2>How to play</h2>
+<section><h2>How to play</h2>
 <p>Three ways in: the front door (knock, lie to Maud), the sea cave at low tide, or the roof. Every treasure has clues before its lock and two ways through. Talk to the household — Maud, Tomas, Pell, the bell-ringer, and Biscuit the cat. Letters tell the truth. The tide opens and closes routes; you can always wait, and you can never be trapped. Ring the jetty bell to leave at any time.</p>
 <h3>Install on your phone</h3>
 <p>Android: tap Install if offered, or browser menu → Install app. iPhone/iPad: Safari Share → Add to Home Screen. Desktop Chrome/Edge: install icon in the address bar. Installed, it plays full-screen and offline; saves stay on your device.</p>
 <button id="installBtn" hidden>Install The Ninth Bell</button></section>
 <footer><p>An original story. No death. No dead ends. Mind the cat.</p></footer>
-</main>
-<script src="src/content.js?v=20261224-nb00001"></script>
-<script src="src/engine.js?v=20261224-nb00001"></script>
-<script src="src/save.js?v=20261224-nb00001"></script>
-<script src="src/app.js?v=20261224-nb00001"></script>
-<script src="src/pwa.js?v=20261224-nb00001"></script>
+</div>
+</div>
+<script src="src/content.js?v=20261224-nb00002"></script>
+<script src="src/engine.js?v=20261224-nb00002"></script>
+<script src="src/save.js?v=20261224-nb00002"></script>
+<script src="src/app.js?v=20261224-nb00002"></script>
+<script src="src/pwa.js?v=20261224-nb00002"></script>
 </body></html>
